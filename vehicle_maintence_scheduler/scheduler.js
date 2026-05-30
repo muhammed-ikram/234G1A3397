@@ -1,7 +1,7 @@
-const axios = require("axios")
-const dotenv = require("dotenv")
+const axios =require("axios")
+const dotenv= require("dotenv")
 dotenv.config()
-const {Log} = require("../logging_middleware/logger")
+const {Log} =require("../logging_middleware/logger")
 const token = process.env.ACCESS_TOKEN
 const BASE = "http://4.224.186.213/evaluation-service"
 const headers = {
@@ -56,47 +56,47 @@ async function getDepots() {
     }
 }
 async function getVehicles() {
-    await Log("backend", "info", "handler", "calling vehicles api")
+    await Log("backend","info","handler","calling vehicles api")
     try {
         let resp = await axios.get(BASE+"/vehicles", headers)
-        await Log("backend", "info", "handler", "vehicles fetched")
+        await Log("backend","info","handler","vehicles fetched")
         return resp.data.vehicles
     } catch(e) {
-        await Log("backend", "error", "handler", "vehicles api failed")
+        await Log("backend","error","handler", "vehicles api failed")
         throw e
     }
 }
 async function doSchedule() {
-    await Log("backend", "info", "handler", "scheduler started running")
+    await Log("backend", "info", "handler","scheduler started running")
     let depots =await getDepots()
     let vehicles =await getVehicles()
     let allResults =[]
-    for(let i=0; i<depots.length; i++){
-        let d = depots[i]
-        await Log("backend", "info", "handler", "processing depot")
-        let result = bestTasks(vehicles, d.MechanicHours)
-        let totalTime = 0
+    for(let i=0;i<depots.length;i++){
+        let d =depots[i]
+        await Log("backend", "info","handler","processing depot")
+        let result= bestTasks(vehicles, d.MechanicHours)
+        let totalTime =0
         for(let t of result.chosenTasks){
-            totalTime += t.Duration
+            totalTime+=t.Duration
         }
-        await Log("backend", "info", "handler", "depot scheduling done")
+        await Log("backend","info", "handler","depot scheduling done")
         let obj = {
             depotID: d.ID,
-            budget: d.MechanicHours,
-            totalImpact: result.maxImpact,
+            budget:d.MechanicHours,
+            totalImpact:result.maxImpact,
             hoursUsed: totalTime,
-            tasks: result.chosenTasks
+            tasks:result.chosenTasks
         }
         allResults.push(obj)
-        console.log("depot:", d.ID, "| budget:", d.MechanicHours, "| impact:", result.maxImpact, "| hours used:", totalTime)
+        console.log("depot:",d.ID,"| budget:", d.MechanicHours,"| impact:", result.maxImpact, "| hours used:",totalTime)
         console.log("tasks selected:")
         for(let t of result.chosenTasks){
-            console.log("  taskid:", t.TaskID, "duration:", t.Duration, "impact:", t.Impact)
+            console.log("  taskid:",t.TaskID,"duration:", t.Duration,"impact:",t.Impact)
         }
     }
-    await Log("backend", "info", "handler", "all depots done")
+    await Log("backend","info","handler","all depots done")
     console.log("finished scheduling for all depots")
     return allResults
 }
 doSchedule()
-module.exports = {doSchedule}
+module.exports ={doSchedule}
